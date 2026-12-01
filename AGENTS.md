@@ -6,7 +6,7 @@ Brought to you by [Gatori.ai](https://gatori.ai).
 
 | You were asked to | Read |
 |---|---|
-| Draw or change a map of someone's funnel or business | "Making a map for someone" |
+| Draw or change a map of someone's funnel, offer, event or business | "Making a map for someone", then [INTERVIEW.md](INTERVIEW.md) |
 | Change this project's code, look or docs | "Working on the code" |
 
 ## What this is
@@ -18,7 +18,7 @@ A browser app that shows a business as cards and arrows on a canvas. A person de
 The map is the file `maps/map.json` in this folder. The editor watches it: when you save the file, the person's browser redraws the map within a second. When they edit on the canvas, the editor writes the file. You and the person work on the same map.
 
 1. Start the editor if it is not running: `npm start` the first time (it installs packages and opens the browser), `npm run dev` after that. Leave it running in the background. It serves http://127.0.0.1:5173 (or the next free port, which it prints) and opens it in the browser. Once the page has loaded, `maps/map.json` holds an example map. If the file is missing, write it yourself; the editor picks it up. If the person needs Node, send them to https://nodejs.org for the LTS version and wait.
-2. Ask what the business does, who it serves, how people first find it, what they are offered, and what happens after they buy. One question at a time. Draw as you go: after each answer, update the file so the person watches the map grow.
+2. Run the interview in [INTERVIEW.md](INTERVIEW.md): ask for a brain dump, name the map type (whole business, funnel, offer, event, launch, client journey, content system, team, or something else), draw a first draft from the dump, then ask that type's questions one at a time for what the dump left out. Update the file after every answer so the person watches the map grow.
 3. The first time, replace the example map with theirs. Keep the title short.
 4. Read the file again before every change. The person may have edited the map on the canvas since you last read it. Change only what they asked for and keep every `id` that exists, so their edits survive.
 5. After each save, run `npm run check`. It names the card and field to fix. If the file is invalid, the editor keeps showing the last good map and tells the person.

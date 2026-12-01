@@ -15,7 +15,11 @@ Download this folder (green **Code** button, then **Download ZIP**), unzip it, o
 
 > Read AGENTS.md and map my business.
 
-The assistant starts the editor, opens it in your browser, asks you about your business one question at a time, and draws the map as you answer. After that, ask for any change in plain words: "Add a referral loop after the workshop." "Mark the podcast as live." The map on screen follows.
+The assistant starts the editor in your browser and asks for a brain dump: everything about what you want to map, in any order. Talk, paste old notes, drop in a voice-note transcript. It draws a first map from that, then asks only what the dump left out, one question at a time, and the map grows with each answer.
+
+It can map a whole business, a funnel, an offer, an event, a launch, a client journey, a content system or a team. The questions it uses are in [INTERVIEW.md](INTERVIEW.md); read them yourself if you want to prepare a dump.
+
+After that, ask for any change in plain words: "Add a referral loop after the workshop." "Mark the podcast as live." The map on screen follows.
 
 To start it yourself instead, you need [Node 20 or later](https://nodejs.org). In this folder run `npm start`. It installs what it needs and opens the editor.
 
@@ -94,7 +98,7 @@ An assistant that cannot open this folder, such as ChatGPT or Claude in a browse
 2. In the canvas, press **Import** and choose that file.
 3. To revise a map, press **Export JSON**, give the file and your changes to your assistant, and import the result.
 
-Prompt to copy:
+For the full interview, paste [INTERVIEW.md](INTERVIEW.md) into the chat first and ask the assistant to follow it. Otherwise, use this prompt:
 
 > Create a business map as JSON for Funnel & Ecosystem Map. Return an object with `title`, `nodes`, and `edges`. Each node needs `id`, `label`, `kind`, `description`, `owner`, and `status`. Kinds are audience, content, capture, nurture, offer, delivery, team, or system. Status is idea, building, or live. Use an empty string for an unknown owner. Node IDs may contain only letters, numbers, underscores, and hyphens. Each edge needs a unique `id`, `source`, `target`, and `label`; source and target must match node IDs. Use at most 60 nodes and 120 edges. Here is what I want to map: [describe your business].
 
@@ -144,6 +148,7 @@ server/auth.js         signed tickets and the session cookie
 netlify/functions/     generate.js (the AI request), session.js (unlocking a browser)
 scripts/unlock.mjs     opens your site with a short-lived signed link
 tests/                 function tests with mocked providers (npm test)
+INTERVIEW.md           the brain-dump interview: question sets for each map type and how answers become cards
 public/                the about page, the mark, robots.txt
 assets/                banners and the demo GIF; sources in assets/src/
 LICENSE                MIT
