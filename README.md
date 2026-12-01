@@ -5,24 +5,33 @@
   </picture>
 </p>
 
-Describe a funnel or a whole business in plain words and get a map of it: the content, the offers, the people and systems, and the paths that connect them. Every card and every arrow stays editable. Ask for a change in words, or make it by hand.
+A map of your funnel or your whole business: the content, the offers, the people and systems, and the paths that connect them. It runs on your own computer, and the map is a file in this folder. Your AI assistant (Claude Code, Codex, Cursor) reads that file and changes it while you watch the map redraw. You can edit the same map by hand. No account and no API key.
 
 <p align="center"><img src="assets/demo.gif" alt="A funnel map: a card is edited, the layout switches to top to bottom, and the map is shown in presentation mode." width="100%"></p>
 
-**Try it in your browser:** [gatori-funnel-map.netlify.app](https://gatori-funnel-map.netlify.app). Nothing to install. Maps stay in your browser.
+## Start in one sentence
 
-[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/Gatori-ai/funnel-ecosystem-map)
+Download this folder (green **Code** button, then **Download ZIP**), unzip it, open it in Claude Code, Codex or Cursor, and say:
+
+> Read AGENTS.md and map my business.
+
+The assistant starts the editor, opens it in your browser, asks you about your business one question at a time, and draws the map as you answer. After that, ask for any change in plain words: "Add a referral loop after the workshop." "Mark the podcast as live." The map on screen follows.
+
+To start it yourself instead, you need [Node 20 or later](https://nodejs.org). In this folder run `npm start`. It installs what it needs and opens the editor.
 
 | If you are | Start with |
 |---|---|
-| A person who wants to try it | [The hosted copy](https://gatori-funnel-map.netlify.app), then [Use it with your own AI assistant](#use-it-with-your-own-ai-assistant) |
-| A person who wants their own copy | [Deploy your own copy](#deploy-your-own-copy) or [Run it](#run-it) |
+| A person who wants to try it | [Start in one sentence](#start-in-one-sentence) |
+| A person who wants to look before downloading | [The hosted copy](https://gatori-funnel-map.netlify.app): the same editor, maps kept in your browser |
+| A person who wants it online for a team | [Deploy your own copy](#deploy-your-own-copy) |
 | An AI agent asked to draw or change someone's map | [AGENTS.md](AGENTS.md) |
 | An AI agent asked to change this project | [AGENTS.md, "Working on the code"](AGENTS.md#working-on-the-code) |
 
 ## What it does
 
-- **Maps from a description.** Write what the business does and choose Create map. Each card gets a category (audience, content, capture, nurture, offer, delivery, team, system), a description, an owner and a status (idea, building, live).
+- **Your AI edits the map file.** The map is saved in `maps/map.json`. When your assistant changes that file, the canvas redraws within a second and says so. A change can be undone with Undo like any other. If the assistant writes something the map cannot use, the editor keeps the map as it was and shows which card and field to fix.
+- **Your edits go to the same file.** Drag, rename or connect cards on the canvas and the file is updated, so the assistant always reads the latest map.
+- **Maps from a description.** On a deployed copy, write what the business does and choose Create map. Each card gets a category (audience, content, capture, nurture, offer, delivery, team, system), a description, an owner and a status (idea, building, live).
 - **Changes from a sentence.** "Add a referral loop after the workshop." Cards you renamed or assigned by hand keep your edits.
 - **Edits by hand.** Click a card to change it. Drag from one card to another to connect them. Click an arrow to label or delete it.
 - **Layout.** Arrange lays the map out left to right or top to bottom.
@@ -35,15 +44,24 @@ Describe a funnel or a whole business in plain words and get a map of it: the co
 You need Node 20 or later.
 
 ```
-npm install
-npm run dev
+npm start
 ```
 
-This serves the full editor on your computer. The built-in AI runs in Netlify functions, which `npm run dev` leaves out. To use it locally with your own key, run `npx netlify-cli dev` instead and open the address it prints.
+This installs the packages, starts the editor at http://127.0.0.1:5173 and opens it. Next time, `npm run dev` skips the install.
 
-`npm test` runs the function tests. They mock every provider, so they need no key and cost nothing.
+| Command | What it does |
+|---|---|
+| `npm start` | Installs, then starts the editor and opens it |
+| `npm run dev` | Starts the editor |
+| `npm run check` | Checks `maps/map.json` and names anything to fix |
+| `MAP_FILE=maps/client.json npm run dev` | Works on another map file; keep one file per business |
+| `npm test` | Runs the tests. Providers are mocked, so no key and no cost |
 
-### Connect your own AI
+Your maps in `maps/` stay out of git, so updating this folder never touches them.
+
+The built-in AI panel belongs to a deployed copy. On your computer the editor hides it, because your own assistant does that job through the file.
+
+### Connect an API key on a deployed copy
 
 On a deployed copy, open **Tools → Connect your AI**. Choose OpenAI, Claude (Anthropic), or Gemini (Google), follow the link to obtain that provider's API key, paste it, and press **Connect**. Then describe your map. API access and billing are separate from chat subscriptions and may require provider credits or an enabled billing account. The app uses `gpt-4.1-mini`, `claude-sonnet-5-5`, or `gemini-2.5-flash` respectively, unless the site operator sets `MAP_AI_MODEL`, `MAP_CLAUDE_MODEL` or `MAP_GEMINI_MODEL`. Your key must have access to that model.
 
@@ -68,9 +86,9 @@ Skip this unless you want people to use the AI without their own key. It suits o
 
 The session cookie is sent over HTTPS only, so test unlocking on your deployed site. The access scheme suits one person or a small trusted group. Review rate limits and billing before you share your site's address.
 
-## Use it with your own AI assistant
+## Use it with a chat assistant
 
-The built-in AI is optional. ChatGPT, Claude, Codex or any other assistant can write the map as a file:
+An assistant that cannot open this folder, such as ChatGPT or Claude in a browser, can still write the map as a file:
 
 1. Give your assistant the prompt below and save its answer as a `.json` file.
 2. In the canvas, press **Import** and choose that file.

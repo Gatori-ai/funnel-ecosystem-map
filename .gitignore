@@ -3,3 +3,5 @@ dist/
 .netlify/
 .env*
 .access.json
+maps/*
+!maps/.gitkeep

@@ -26,6 +26,19 @@ export function toCanvas(graph, oldNodes = [], preserve = false) {
 export function toModel(graph) {
   return {title:graph.title,nodes:graph.nodes.map(n=>({id:n.id,label:n.data.label,kind:n.data.kind,description:n.data.description||'',owner:n.data.owner||'',status:n.data.status||'idea'})),edges:graph.edges.map(e=>({id:e.id,source:e.source,target:e.target,label:typeof e.label==='string'?e.label:''}))};
 }
+// The file format: the map model plus each card's position. Used by Export JSON and by the local map file.
+export function toFileText(graph) {
+  const model = toModel(graph);
+  model.nodes = model.nodes.map((n,i)=>({...n,position:{x:Math.round(graph.nodes[i].position.x),y:Math.round(graph.nodes[i].position.y)}}));
+  return JSON.stringify({version:2,...model},null,2)+'\n';
+}
+// Reads a validated model back onto the canvas. Cards with a position keep it; cards the
+// file names without one keep their place on screen, and new ones are placed beside the rest.
+export function fromFile(model, data, oldNodes = []) {
+  const next = toCanvas(model, oldNodes, true);
+  next.nodes = next.nodes.map((n,i)=>{const p=data.nodes?.[i]?.position;return Number.isFinite(p?.x)&&Number.isFinite(p?.y)?{...n,position:{x:p.x,y:p.y}}:n;});
+  return next;
+}
 export const examples = {
   funnel: 'Build a creator funnel: short videos and a podcast lead to a free guide. The guide starts a five-email welcome series, which invites people to a live workshop. Workshop attendees can join a membership or apply for private coaching. Membership includes a community and monthly sessions. Show the alternate paths.',
   ecosystem: 'Map an education business ecosystem. A founder creates a podcast and newsletter. Both attract entrepreneurs to workshops. Workshops lead to a membership and a certification program. An operations lead coordinates delivery, a community manager supports members, and a CRM connects registration, email, and customer records. Show business flows and supporting relationships.',

@@ -15,12 +15,16 @@ A browser app that shows a business as cards and arrows on a canvas. A person de
 
 ## Making a map for someone
 
-You can build a map in conversation and hand it over as a file. The person imports it with the Import button.
+The map is the file `maps/map.json` in this folder. The editor watches it: when you save the file, the person's browser redraws the map within a second. When they edit on the canvas, the editor writes the file. You and the person work on the same map.
 
-1. Ask what the business does, who it serves, how people first find it, what they are offered, and what happens after they buy. One question at a time.
-2. Write the map as JSON in the format below. Save it as a `.json` file.
-3. Tell them: open the app, press Import, choose the file.
-4. For a change, ask them to Export JSON, edit that file, and have them import it again. Keep every `id` they already have, so their manual edits survive.
+1. Start the editor if it is not running: `npm start` the first time (it installs packages and opens the browser), `npm run dev` after that. Leave it running in the background. It serves http://127.0.0.1:5173 (or the next free port, which it prints) and opens it in the browser. Once the page has loaded, `maps/map.json` holds an example map. If the file is missing, write it yourself; the editor picks it up. If the person needs Node, send them to https://nodejs.org for the LTS version and wait.
+2. Ask what the business does, who it serves, how people first find it, what they are offered, and what happens after they buy. One question at a time. Draw as you go: after each answer, update the file so the person watches the map grow.
+3. The first time, replace the example map with theirs. Keep the title short.
+4. Read the file again before every change. The person may have edited the map on the canvas since you last read it. Change only what they asked for and keep every `id` that exists, so their edits survive.
+5. After each save, run `npm run check`. It names the card and field to fix. If the file is invalid, the editor keeps showing the last good map and tells the person.
+6. To work on a second business, start the editor with `MAP_FILE=maps/<name>.json npm run dev`.
+
+If you cannot run commands in this folder, write the map as a `.json` file in the format below and tell the person to press Import in the editor.
 
 The format, checked by `server/schema.js`:
 
@@ -41,8 +45,7 @@ The format, checked by `server/schema.js`:
 - At most 60 nodes and 120 edges. Node ids are unique. Every edge points at ids that exist.
 - Never invent prices, owners, numbers or web addresses. Leave `owner` empty when you were not told.
 - Arrows run in the direction a person or a piece of work moves.
-- A node may carry `"position": {"x": 0, "y": 0}`. Leave it out of a new map; the app lays the cards out. Keep it on a map the person exported, so their layout survives.
-- The person can import the file at https://gatori-funnel-map.netlify.app, the hosted copy, with nothing to install.
+- A node may carry `"position": {"x": 0, "y": 0}`. Leave it off cards you add; the editor places them. Keep the positions that are in the file, so the person's layout survives.
 
 ## Working on the code
 
@@ -56,6 +59,8 @@ The format, checked by `server/schema.js`:
 | `netlify/functions/generate.js` | `POST /api/generate`: checks the origin and either a personal key or signed session, calls OpenAI, Claude or Gemini, validates the answer |
 | `netlify/functions/session.js` | `GET /api/session`: trades a launch ticket for a session, and reports status |
 | `tests/generate.test.js` | `npm test`: the function with every provider mocked; no key, no cost |
+| `server/map-file.js` | The dev-server plugin behind local mode: `GET` and `PUT /api/map`, and `/api/map/events`, which tells the browser when the file changes |
+| `scripts/check-map.mjs` | `npm run check`: validates a map file |
 | `scripts/unlock.mjs` | `npm run unlock`: opens the site with a five-minute signed link, read from `.access.json` |
 | `public/about.html` | The about page. Plain HTML, no scripts |
 | `netlify.toml` | Build, headers and the content security policy |
@@ -63,7 +68,8 @@ The format, checked by `server/schema.js`:
 
 Rules for changes:
 
-- `npm test` and `npm run build` must pass; CI runs both on every push. `npm run dev` serves the editor; the AI needs the Netlify CLI's local development mode or a deploy.
+- `npm test` and `npm run build` must pass; CI runs both on every push. `npm run dev` serves the editor with local mode; the built-in AI panel needs a deploy or the Netlify CLI's local development mode.
+- Local mode exists only under `npm run dev`. A deployed copy has no `/api/map`, so the editor falls back to browser storage there.
 - Never commit `.access.json` or any `.env` file. Never hard-code a provider key in client code. A user-supplied key is held in memory only and sent to the same-origin function for that request; never persist or log it.
 - The content security policy allows scripts, fonts and connections from this site only. A font or script from another host will be blocked; ship it in `public/` or do without.
 - Anything the model returns goes through `validateGraph` before use. Keep map text out of `dangerouslySetInnerHTML`.
