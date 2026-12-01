@@ -5,7 +5,7 @@ import {defaultMapFile} from '../server/map-file.js';
 
 const file = process.argv[2] || process.env.MAP_FILE || defaultMapFile;
 let text;
-try { text = readFileSync(file, 'utf8'); } catch { console.error(`${file} does not exist yet. Start the editor with npm run dev, which creates it.`); process.exit(1); }
+try { text = readFileSync(file, 'utf8'); } catch { console.error(`${file} does not exist yet. Start the editor with npm run dev and let the page load, or write the file yourself.`); process.exit(1); }
 let data;
 try { data = JSON.parse(text); } catch (e) { console.error(`${file} is not valid JSON: ${e.message}`); process.exit(1); }
 try {
