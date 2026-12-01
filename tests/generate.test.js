@@ -33,3 +33,23 @@ test('invalid provider output does not produce a map',async()=>{
   const oldFetch=globalThis.fetch;
   try {globalThis.fetch=async()=>new Response(JSON.stringify({content:[{type:'text',text:'{"title":"bad"}'}]}),{headers:{'content-type':'application/json'}});assert.equal((await handler(makeRequest('claude','test-key'))).status,502);} finally {globalThis.fetch=oldFetch;}
 });
+
+test('a personal OpenAI key goes to OpenAI even when a gateway base URL is set',async()=>{
+  const oldFetch=globalThis.fetch,oldBase=process.env.OPENAI_BASE_URL;
+  process.env.OPENAI_BASE_URL='https://gateway.example.test/openai';
+  try {
+    let host;
+    globalThis.fetch=async url=>{host=new URL(String(url)).hostname;return new Response(JSON.stringify({choices:[{message:{content:JSON.stringify(map)}}]}),{headers:{'content-type':'application/json'}});};
+    assert.equal((await handler(makeRequest('openai','test-key'))).status,200);
+    assert.equal(host,'api.openai.com');
+  } finally {globalThis.fetch=oldFetch;if(oldBase===undefined)delete process.env.OPENAI_BASE_URL;else process.env.OPENAI_BASE_URL=oldBase;}
+});
+
+test('a Claude refusal leaves the map unchanged and says so',async()=>{
+  const oldFetch=globalThis.fetch;
+  try {
+    globalThis.fetch=async()=>new Response(JSON.stringify({stop_reason:'refusal',content:[]}),{headers:{'content-type':'application/json'}});
+    const response=await handler(makeRequest('claude','test-key'));
+    assert.equal(response.status,502);assert.match((await response.json()).error,/declined/);
+  } finally {globalThis.fetch=oldFetch;}
+});

@@ -41,6 +41,8 @@ The format, checked by `server/schema.js`:
 - At most 60 nodes and 120 edges. Node ids are unique. Every edge points at ids that exist.
 - Never invent prices, owners, numbers or web addresses. Leave `owner` empty when you were not told.
 - Arrows run in the direction a person or a piece of work moves.
+- A node may carry `"position": {"x": 0, "y": 0}`. Leave it out of a new map; the app lays the cards out. Keep it on a map the person exported, so their layout survives.
+- The person can import the file at https://gatori-funnel-map.netlify.app, the hosted copy, with nothing to install.
 
 ## Working on the code
 
@@ -53,6 +55,7 @@ The format, checked by `server/schema.js`:
 | `server/auth.js` | Signed tickets and the `map_session` cookie |
 | `netlify/functions/generate.js` | `POST /api/generate`: checks the origin and either a personal key or signed session, calls OpenAI, Claude or Gemini, validates the answer |
 | `netlify/functions/session.js` | `GET /api/session`: trades a launch ticket for a session, and reports status |
+| `tests/generate.test.js` | `npm test`: the function with every provider mocked; no key, no cost |
 | `scripts/unlock.mjs` | `npm run unlock`: opens the site with a five-minute signed link, read from `.access.json` |
 | `public/about.html` | The about page. Plain HTML, no scripts |
 | `netlify.toml` | Build, headers and the content security policy |
@@ -60,7 +63,7 @@ The format, checked by `server/schema.js`:
 
 Rules for changes:
 
-- `npm run build` must pass. `npm run dev` serves the editor; the AI needs the Netlify CLI's local development mode or a deploy.
+- `npm test` and `npm run build` must pass; CI runs both on every push. `npm run dev` serves the editor; the AI needs the Netlify CLI's local development mode or a deploy.
 - Never commit `.access.json` or any `.env` file. Never hard-code a provider key in client code. A user-supplied key is held in memory only and sent to the same-origin function for that request; never persist or log it.
 - The content security policy allows scripts, fonts and connections from this site only. A font or script from another host will be blocked; ship it in `public/` or do without.
 - Anything the model returns goes through `validateGraph` before use. Keep map text out of `dangerouslySetInnerHTML`.
