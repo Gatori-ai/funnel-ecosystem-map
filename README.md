@@ -7,7 +7,7 @@
 
 A map of anything with parts and connections: your funnel or your whole business, a website's pages, an app's screens, a launch plan, a process, a set of ideas. Use it for the bird's-eye plan before you build, and to keep every detail of the work in one place while your AI builds. It runs on your own computer, and the map is a file in this folder. Your AI assistant (Claude Code, Codex, Cursor) reads that file and changes it while you watch the map redraw. You can edit the same map by hand. Nothing to sign up for, no API key, and nothing hosted: the editor runs on your computer and sends the map nowhere.
 
-<p align="center"><img src="assets/demo.gif" alt="A funnel map: a card is edited, the layout switches to top to bottom, and the map is shown in presentation mode." width="100%"></p>
+<p align="center"><img src="assets/demo.gif" alt="A course launch game plan: the map redraws twice as an AI assistant writes the map file, the cards are arranged, one card is opened for editing, and the map is shown in presentation mode." width="100%"></p>
 
 ## Start in one sentence
 
