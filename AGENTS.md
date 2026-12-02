@@ -6,23 +6,23 @@ Brought to you by [Gatori.ai](https://gatori.ai).
 
 | You were asked to | Read |
 |---|---|
-| Draw or change a map of someone's funnel, offer, event or business | "Making a map for someone", then [INTERVIEW.md](INTERVIEW.md) |
+| Draw or change a map of anything: a funnel, a business, a website, an app, a plan, a process | "Making a map for someone", then [INTERVIEW.md](INTERVIEW.md) |
 | Change this project's code, look or docs | "Working on the code" |
 
 ## What this is
 
-A browser app that shows a business as cards and arrows on a canvas. A person describes the business, an AI function returns a map, and the person edits it by hand or by asking for changes. The app is a React and React Flow front end built with Vite, plus two Netlify Functions.
+A browser app that shows anything with parts and connections as cards and arrows on a canvas: a funnel, a business, a sitemap, an app's screens, a project plan, a process. A person describes it, an AI returns a map, and the person edits it by hand or by asking for changes. The app is a React and React Flow front end built with Vite, plus two Netlify Functions.
 
 ## Making a map for someone
 
 The map is the file `maps/map.json` in this folder. The editor watches it: when you save the file, the person's browser redraws the map within a second. When they edit on the canvas, the editor writes the file. You and the person work on the same map.
 
 1. Start the editor if it is not running: `npm start` the first time (it installs packages and opens the browser), `npm run dev` after that. Leave it running in the background. It serves http://127.0.0.1:5173 (or the next free port, which it prints) and opens it in the browser. Once the page has loaded, `maps/map.json` holds an example map. If the file is missing, write it yourself; the editor picks it up. If the person needs Node, send them to https://nodejs.org for the LTS version and wait.
-2. Run the interview in [INTERVIEW.md](INTERVIEW.md): ask for a brain dump, name the map type (whole business, funnel, offer, event, launch, client journey, content system, team, or something else), draw a first draft from the dump, then ask that type's questions one at a time for what the dump left out. Update the file after every answer so the person watches the map grow.
+2. Run the interview in [INTERVIEW.md](INTERVIEW.md): ask for a brain dump, name the map type (whole business, funnel, offer, event, launch, client journey, content system, team, website, product or app, project plan, process, idea map, or something else) and set its kinds, status names and layout, draw a first draft from the dump, then ask that type's questions one at a time for what the dump left out. Update the file after every answer so the person watches the map grow.
 3. The first time, replace the example map with theirs. Keep the title short.
 4. Read the file again before every change. The person may have edited the map on the canvas since you last read it. Change only what they asked for and keep every `id` that exists, so their edits survive.
 5. After each save, run `npm run check`. It names the card and field to fix. If the file is invalid, the editor keeps showing the last good map and tells the person.
-6. To work on a second business, start the editor with `MAP_FILE=maps/<name>.json npm run dev`.
+6. To work on a second map, start the editor with `MAP_FILE=maps/<name>.json npm run dev`. Keep one file per map.
 
 If you cannot run commands in this folder, write the map as a `.json` file in the format below and tell the person to press Import in the editor.
 
@@ -31,8 +31,11 @@ The format, checked by `server/schema.js`:
 ```json
 {
   "title": "up to 120 characters",
+  "kinds": [{ "id": "page", "label": "Page" }],
+  "statuses": { "idea": "Planned", "building": "Drafting", "live": "Published" },
+  "layout": "TB",
   "nodes": [
-    { "id": "letters-digits-_-", "label": "up to 100", "kind": "offer", "description": "up to 600", "owner": "up to 80, or empty", "status": "idea" }
+    { "id": "letters-digits-_-", "label": "up to 100", "kind": "offer", "description": "up to 2000", "owner": "up to 80, or empty", "status": "idea" }
   ],
   "edges": [
     { "id": "e1", "source": "a node id", "target": "a node id", "label": "up to 100, or empty" }
@@ -40,9 +43,10 @@ The format, checked by `server/schema.js`:
 }
 ```
 
-- `kind` is one of: `audience`, `content`, `capture`, `nurture`, `offer`, `delivery`, `team`, `system`.
-- `status` is one of: `idea`, `building`, `live`. A plan someone just described is `idea` until they say otherwise.
-- At most 60 nodes and 120 edges. Node ids are unique. Every edge points at ids that exist.
+- `kinds` is optional, up to 12 entries. Without it, `kind` is one of the business kinds: `audience`, `content`, `capture`, `nurture`, `offer`, `delivery`, `team`, `system`. With it, `kind` is one of its ids. [INTERVIEW.md](INTERVIEW.md) lists kinds for each map type.
+- `status` is one of: `idea`, `building`, `live`. A plan someone just described is `idea` until they say otherwise. `statuses` is optional and renames them on screen; the values in the cards stay the same.
+- `layout` is optional: `LR` (left to right, the default) or `TB` (top to bottom).
+- At most 150 nodes and 300 edges. Node ids are unique. Every edge points at ids that exist.
 - Never invent prices, owners, numbers or web addresses. Leave `owner` empty when you were not told.
 - Arrows run in the direction a person or a piece of work moves.
 - A node may carry `"position": {"x": 0, "y": 0}`. Leave it off cards you add; the editor places them. Keep the positions that are in the file, so the person's layout survives.
@@ -52,7 +56,7 @@ The format, checked by `server/schema.js`:
 | Path | What it is |
 |---|---|
 | `src/main.jsx` | The whole interface in one file: state, the canvas, the tools panel, the inspector |
-| `src/graph.js` | The starter map, category colors, Dagre layout, conversion between canvas and model |
+| `src/graph.js` | The starter map, category colors (taken in turn by a map's own kinds), Dagre layout, conversion between canvas and model |
 | `src/style.css` | All styles. Colors are the Gatori Ink palette; add no new ones |
 | `server/schema.js` | `validateGraph` and the JSON schema the model must follow. Used by the browser and the function |
 | `server/auth.js` | Signed tickets and the `map_session` cookie |

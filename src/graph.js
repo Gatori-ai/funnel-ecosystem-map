@@ -1,20 +1,30 @@
 import dagre from '@dagrejs/dagre';
+import {kinds as businessKinds} from '../server/schema.js';
 
-export const kinds = ['audience', 'content', 'capture', 'nurture', 'offer', 'delivery', 'team', 'system'];
-export const colors = {audience:'#5177a6',content:'#836c9c',capture:'#42897b',nurture:'#bd8a37',offer:'#ce704b',delivery:'#658b53',team:'#9b6982',system:'#697d87'};
-export function arrange(graph, direction = 'LR') {
+export const kinds = businessKinds;
+// Gatori Ink card colors, in the order kinds are listed. A map with its own kinds takes them in turn.
+export const palette = ['#5177a6','#836c9c','#42897b','#bd8a37','#ce704b','#658b53','#9b6982','#697d87'];
+export const colors = Object.fromEntries(kinds.map((k,i)=>[k,palette[i]]));
+// The kinds a map uses: its own list, or the business kinds.
+export const kindList = graph => graph?.kinds?.length ? graph.kinds : kinds.map(id=>({id,label:id}));
+export function kindColor(graph, kind) { const i = kindList(graph).findIndex(k=>k.id===kind); return i<0 ? '#6e675b' : palette[i%palette.length]; }
+export function kindLabel(graph, kind) { return kindList(graph).find(k=>k.id===kind)?.label || kind; }
+export const statusLabel = (graph, status) => graph?.statuses?.[status] || status;
+const meta = graph => ({...(graph.kinds?.length?{kinds:graph.kinds}:{}),...(graph.statuses&&Object.keys(graph.statuses).length?{statuses:graph.statuses}:{}),...(graph.layout?{layout:graph.layout}:{})});
+export function arrange(graph, direction = graph.layout || 'LR') {
   const g = new dagre.graphlib.Graph().setDefaultEdgeLabel(() => ({}));
   g.setGraph({rankdir:direction, nodesep:45, ranksep:90, marginx:40, marginy:40});
   graph.nodes.forEach(n => g.setNode(n.id,{width:230,height:180}));
   graph.edges.forEach(e => g.setEdge(e.source,e.target));
   dagre.layout(g);
-  return {...graph,nodes:graph.nodes.map(n=>({...n,position:{x:g.node(n.id).x-115,y:g.node(n.id).y-90},data:{...n.data,direction}}))};
+  return {...graph,layout:direction,nodes:graph.nodes.map(n=>({...n,position:{x:g.node(n.id).x-115,y:g.node(n.id).y-90}}))};
 }
 export function toCanvas(graph, oldNodes = [], preserve = false) {
   const previous = new Map(oldNodes.map(n=>[n.id,n]));
-  const next = arrange({title:graph.title,nodes:graph.nodes.map(n=>({id:n.id,type:'business',position:{x:0,y:0},data:{label:n.label,kind:n.kind,description:n.description,owner:n.owner,status:n.status}})),edges:graph.edges.map(e=>({...e,type:'smoothstep',markerEnd:{type:'arrowclosed',color:'#6e675b'},style:{stroke:'#6e675b',strokeWidth:1.6}}))});
+  const next = arrange({title:graph.title,...meta(graph),nodes:graph.nodes.map(n=>({id:n.id,type:'business',position:{x:0,y:0},data:{label:n.label,kind:n.kind,description:n.description,owner:n.owner,status:n.status}})),edges:graph.edges.map(e=>({...e,type:'smoothstep',markerEnd:{type:'arrowclosed',color:'#6e675b'},style:{stroke:'#6e675b',strokeWidth:1.6}}))});
+  if(!graph.layout) delete next.layout;
   if(preserve) {
-    next.nodes = next.nodes.map(n=>previous.has(n.id)?{...n,position:previous.get(n.id).position,data:{...n.data,direction:previous.get(n.id).data.direction}}:n);
+    next.nodes = next.nodes.map(n=>previous.has(n.id)?{...n,position:previous.get(n.id).position}:n);
     const placed=next.nodes.filter(n=>previous.has(n.id));
     for(const n of next.nodes.filter(n=>!previous.has(n.id))) {
       while(placed.some(p=>Math.abs(p.position.x-n.position.x)<270&&Math.abs(p.position.y-n.position.y)<220)) n.position.y+=225;
@@ -24,7 +34,7 @@ export function toCanvas(graph, oldNodes = [], preserve = false) {
   return next;
 }
 export function toModel(graph) {
-  return {title:graph.title,nodes:graph.nodes.map(n=>({id:n.id,label:n.data.label,kind:n.data.kind,description:n.data.description||'',owner:n.data.owner||'',status:n.data.status||'idea'})),edges:graph.edges.map(e=>({id:e.id,source:e.source,target:e.target,label:typeof e.label==='string'?e.label:''}))};
+  return {title:graph.title,...meta(graph),nodes:graph.nodes.map(n=>({id:n.id,label:n.data.label,kind:n.data.kind,description:n.data.description||'',owner:n.data.owner||'',status:n.data.status||'idea'})),edges:graph.edges.map(e=>({id:e.id,source:e.source,target:e.target,label:typeof e.label==='string'?e.label:''}))};
 }
 // The file format: the map model plus each card's position. Used by Export JSON and by the local map file.
 export function toFileText(graph) {
@@ -41,6 +51,8 @@ export function fromFile(model, data, oldNodes = []) {
 }
 export const examples = {
   funnel: 'Build a creator funnel: short videos and a podcast lead to a free guide. The guide starts a five-email welcome series, which invites people to a live workshop. Workshop attendees can join a membership or apply for private coaching. Membership includes a community and monthly sessions. Show the alternate paths.',
+  website: 'Map the sitemap for a coaching website: a home page linking to About, Programs, Podcast and Contact. Programs has a page for each of three programs, and each program page ends in an application form. The podcast page lists episodes, and every episode links to the free guide signup. Lay it out top to bottom.',
+  plan: 'Make a game plan for launching a new online course in eight weeks: decide the promise and price, outline the modules, record the lessons, build the sales page and checkout, write the launch emails, run a free live class, open the cart for one week, then onboard the first students. Show what depends on what and who owns each part.',
   ecosystem: 'Map an education business ecosystem. A founder creates a podcast and newsletter. Both attract entrepreneurs to workshops. Workshops lead to a membership and a certification program. An operations lead coordinates delivery, a community manager supports members, and a CRM connects registration, email, and customer records. Show business flows and supporting relationships.',
 };
 export const starter = toCanvas({title:'From first hello to belonging',nodes:[

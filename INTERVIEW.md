@@ -4,6 +4,8 @@ For the AI agent. Read this before you draw or change anyone's map. [AGENTS.md](
 
 The person talks, you draw. They should never have to think about cards, kinds or JSON.
 
+A map can be of anything with parts and connections: a funnel, a whole business, a website's pages, an app's screens, a launch or project plan, a process, a set of ideas. Use it for a bird's-eye plan before building, and for keeping the details of something you are already building in one place.
+
 ## The order of work
 
 1. **Ask for the brain dump.** One message, before any question:
@@ -12,7 +14,9 @@ The person talks, you draw. They should never have to think about cards, kinds o
 
    If they already gave you one, skip this step.
 
-2. **Name the map type.** Pick one from [Map types](#map-types) using the dump. Say it back in one line: "This sounds like a funnel map for your workshop. I'll start there." If two fit, pick the one they talked about most and say which one you set aside.
+2. **Name the map type.** Pick one from [Map types](#map-types) using the dump. Say it back in one line: "This sounds like a funnel map for your workshop. I'll start there." If two fit, pick the one they talked about most and say which one you set aside. When none fits, use [Something else](#something-else).
+
+   Then set up the map for that type: its **kinds** (the card categories), its **status names**, and its **layout**. Each map type lists its own. See [Choosing kinds](#choosing-kinds).
 
 3. **Draw the first draft right away.** Turn everything the dump says into cards and arrows with the [translation rules](#translation-rules) and save `maps/map.json`. A draft on screen gets better answers than a blank one, because the person can point at what is wrong.
 
@@ -34,9 +38,28 @@ The person talks, you draw. They should never have to think about cards, kinds o
 - **Mark what is planned and what runs today.** Ask once per section: "Which of these are running now, and which are still ideas?" That sets `status`.
 - **Never ask for numbers they did not offer.** Prices, revenue and list sizes stay out of the map unless the person puts them in.
 
+## Choosing kinds
+
+A card's kind is its category: it sets the card's color and its name in the legend. Business maps (whole business, funnel, offer, event, launch, client journey, content system, team) use the eight business kinds in the table below and need nothing extra in the file.
+
+Every other map names its own kinds in the file's `kinds` list, up to 12:
+
+```json
+"kinds": [{"id": "page", "label": "Page"}, {"id": "form", "label": "Form"}]
+```
+
+- Pick 3 to 8 kinds. Each one is a noun for a sort of thing on this map: page, screen, task, decision, risk.
+- Use the person's words when they have them. If they say "drops" for the content they release, a kind is `drop`.
+- Every card's `kind` must be one of the ids in the list.
+- Add a kind later when a card fits none of them. Never drop a kind a card still uses.
+
+**Status names.** Every card has one of three statuses: `idea`, `building`, `live`. Rename them for the map with `"statuses": {"idea": "To do", "building": "In progress", "live": "Done"}`. The values in the cards stay `idea`, `building` and `live`; only the words on screen change.
+
+**Layout.** `"layout": "TB"` draws the map top to bottom, which suits trees: sitemaps, org charts, breakdowns. Leave it out for left to right, which suits paths and timelines.
+
 ## Translation rules
 
-Every map uses the same eight kinds. Choose a card's kind by its job, whatever the map type:
+The business kinds. Choose a card's kind by its job:
 
 | Kind | Use it for | Phrases that point to it |
 |---|---|---|
@@ -56,11 +79,12 @@ Then:
 - **Branches get one arrow each.** "Some buy the course, the rest get the nurture sequence" becomes two arrows out of the same card, each labeled.
 - **Loops are arrows back.** Referrals, renewals and "past clients come back" point back to an earlier card.
 - **Team and system cards connect to what they run.** Draw the arrow from the person or tool to the card it supports, labeled with the job: "runs", "sends", "hosts".
-- **Status:** `live` when they said it runs today, `building` when they said it's in progress, otherwise `idea`.
+- **Status:** `live` when they said it runs today (or is done, published, shipped), `building` when they said it's in progress, otherwise `idea`.
 - **Owner:** only a name or role they gave you. Leave it empty otherwise.
 - **Description:** one or two plain sentences in their words: what it is and what it does for the person moving through.
 - **Never invent.** A step you think is missing becomes a question, never a card. Prices, dates, numbers and web addresses appear only when the person gave them.
-- **Keep it readable.** Twenty to thirty cards is a full map; the editor holds 60. If the dump is bigger, map the main path first and ask which side branch to add next. For a second map (an event inside the business, say), use another file: `MAP_FILE=maps/<name>.json npm run dev`.
+- **Details go in the description.** Up to 2000 characters: specifics, open questions, links they gave you, acceptance notes. The card shows the first lines; the full text opens when the card is clicked.
+- **Keep it readable.** Twenty to forty cards is a full map; the editor holds 150. If the dump is bigger, map the main path first and ask which side branch to add next. For a second map (an event inside the business, say), use another file: `MAP_FILE=maps/<name>.json npm run dev`.
 
 ## Map types
 
@@ -190,9 +214,91 @@ Who does what, which tools they use, and how work moves between them.
 
 **Done when** every recurring piece of work has an owner and a tool, and the handoffs read as arrows. Mark work only the founder does in its description.
 
+### Website or sitemap
+
+The pages of a site, how they link, and what each page asks the visitor to do.
+
+**Kinds:** `page`, `section`, `form`, `checkout`, `external` (a page on another site), plus `email` if pages send people to their inbox. **Statuses:** Planned, Drafting, Published. **Layout:** `TB`.
+
+1. What is the site for, and what is the one thing a visitor should do?
+2. Who visits, and where do they arrive from?
+3. What pages exist today, and what pages are planned?
+4. What is in the main menu, in order?
+5. For each main page: what is on it, and where does it send people next?
+6. Where do people sign up, book or buy, and what page comes after?
+7. Which pages live on other sites (a store, a booking tool, a community)?
+8. Which pages are written, and which still need copy or design?
+
+**Done when** every page has an arrow in from the menu or from another page, every form and checkout leads to a thank-you or next page, and the main visitor path reads from arrival to the one thing.
+
+### Product or app
+
+The screens or features of an app or tool, and how a person moves between them.
+
+**Kinds:** `screen`, `feature`, `action`, `data`, `integration`, `role`. **Statuses:** Idea, Building, Shipped. **Layout:** `LR`.
+
+1. Who uses it, and what are they trying to get done?
+2. What do they see first, before and after signing in?
+3. Walk me through the main task from opening the app to done. Which screens do they pass through?
+4. What can they do on each screen?
+5. What information does the app keep, and where does it come from?
+6. Which outside tools does it connect to?
+7. Are there different kinds of users who see different things?
+8. What is built today, and what comes next?
+
+**Done when** the main task runs screen by screen from opening to done, every action leads to a screen or a result, and the data each screen needs has a card.
+
+### Project or game plan
+
+A plan to get something done: the work, what depends on what, who owns it, and the finish line.
+
+**Kinds:** `goal`, `milestone`, `task`, `decision`, `risk`, `resource`. Add `person` when owners need their own cards. **Statuses:** To do, In progress, Done. **Layout:** `LR`.
+
+1. What does done look like, and by when?
+2. What are the big pieces of work, from first to last?
+3. For each piece: what has to be finished before it can start?
+4. Which decisions are still open, and what does each one block?
+5. Who owns each piece? Is anyone outside the team involved?
+6. What could go wrong or slow this down?
+7. What tools, money or materials does it need?
+8. What is already done or underway?
+
+**Done when** every task leads toward the goal, every open decision points at the work it blocks, and each task with someone responsible shows an owner. Read back the longest chain of dependencies: that is the critical path.
+
+### Process or workflow
+
+A repeatable process, step by step: what triggers it, who does each step, and where it branches.
+
+**Kinds:** `trigger`, `step`, `decision`, `handoff`, `tool`, `output`. **Statuses:** Idea, Being set up, Running. **Layout:** `LR` for a short process, `TB` for a long one.
+
+1. What starts the process?
+2. What are the steps, in order, the last time it ran?
+3. Who does each step, and which tool do they use?
+4. Where does it branch, and what decides which way it goes?
+5. Where does it wait on someone or stall?
+6. What comes out at the end, and who receives it?
+7. Which steps could run without a person?
+
+**Done when** the path runs from the trigger to the output, every decision card has one labeled arrow per answer, and every step has an owner or a tool.
+
+### Idea map
+
+A set of ideas and how they relate: a brainstorm, a book outline, a course, a strategy.
+
+**Kinds:** `theme`, `idea`, `question`, `example`, `source`, `action`. **Statuses:** Raw, Developing, Ready. **Layout:** `TB` for an outline, `LR` for a web of ideas.
+
+1. What is the central topic or question?
+2. What are the main themes or chapters inside it?
+3. For each theme: what ideas, stories or examples belong there?
+4. Which ideas lead to or depend on others?
+5. What questions are still open?
+6. What will you do with this map: write, teach, decide, build?
+
+**Done when** every idea hangs from a theme, open questions are visible as their own cards, and the order of themes matches how the person wants to present or use them.
+
 ### Something else
 
-When the dump fits no type above (a partnership, a nonprofit program, a school, a hiring process), build the question set yourself from these five and tell the person what you are mapping:
+When the dump fits no type above (a partnership, a nonprofit program, a hiring process, a research study, a home renovation), build the map type yourself. Tell the person what you are mapping, choose 3 to 8 kinds for it (see [Choosing kinds](#choosing-kinds)), name the statuses in their words, pick a layout, and ask from these five:
 
 1. Who moves through this?
 2. Where do they start, and how do they arrive?
@@ -204,4 +310,4 @@ When the dump fits no type above (a partnership, a nonprofit program, a school, 
 
 ## Changing a map later
 
-Read `maps/map.json` first. The person may have moved, renamed or added cards on the canvas. For a new piece ("add a referral program"), ask the two or three questions from the matching map type that the new piece needs, then add it. Keep every existing `id`.
+Read `maps/map.json` first. The person may have moved, renamed or added cards on the canvas, or added a kind of their own. For a new piece ("add a referral program"), ask the two or three questions from the matching map type that the new piece needs, then add it. Keep every existing `id`.
