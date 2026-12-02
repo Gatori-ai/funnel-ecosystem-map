@@ -49,12 +49,6 @@ export function fromFile(model, data, oldNodes = []) {
   next.nodes = next.nodes.map((n,i)=>{const p=data.nodes?.[i]?.position;return Number.isFinite(p?.x)&&Number.isFinite(p?.y)?{...n,position:{x:p.x,y:p.y}}:n;});
   return next;
 }
-export const examples = {
-  funnel: 'Build a creator funnel: short videos and a podcast lead to a free guide. The guide starts a five-email welcome series, which invites people to a live workshop. Workshop attendees can join a membership or apply for private coaching. Membership includes a community and monthly sessions. Show the alternate paths.',
-  website: 'Map the sitemap for a coaching website: a home page linking to About, Programs, Podcast and Contact. Programs has a page for each of three programs, and each program page ends in an application form. The podcast page lists episodes, and every episode links to the free guide signup. Lay it out top to bottom.',
-  plan: 'Make a game plan for launching a new online course in eight weeks: decide the promise and price, outline the modules, record the lessons, build the sales page and checkout, write the launch emails, run a free live class, open the cart for one week, then onboard the first students. Show what depends on what and who owns each part.',
-  ecosystem: 'Map an education business ecosystem. A founder creates a podcast and newsletter. Both attract entrepreneurs to workshops. Workshops lead to a membership and a certification program. An operations lead coordinates delivery, a community manager supports members, and a CRM connects registration, email, and customer records. Show business flows and supporting relationships.',
-};
 export const starter = toCanvas({title:'From first hello to belonging',nodes:[
   {id:'content',label:'Short-form content',kind:'content',description:'Share ideas that bring new people in.',owner:'',status:'idea'},
   {id:'podcast',label:'Podcast',kind:'content',description:'Build trust through longer conversations.',owner:'',status:'idea'},

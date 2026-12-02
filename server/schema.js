@@ -69,11 +69,3 @@ export function validateGraph(g) {
     edges:g.edges.map(({id,source,target,label})=>({id,source,target,label})),
   };
 }
-const str = {type:'string'};
-// What the hosted AI must return. kinds may be empty, which means the business kinds.
-export const graphSchema = {type:'object',additionalProperties:false,required:['title','summary','kinds','nodes','edges'],properties:{
-  title:str,summary:str,
-  kinds:{type:'array',items:{type:'object',additionalProperties:false,required:['id','label'],properties:{id:str,label:str}}},
-  nodes:{type:'array',items:{type:'object',additionalProperties:false,required:['id','label','kind','description','owner','status'],properties:{id:str,label:str,kind:str,description:str,owner:str,status:{type:'string',enum:statuses}}}},
-  edges:{type:'array',items:{type:'object',additionalProperties:false,required:['id','source','target','label'],properties:{id:str,source:str,target:str,label:str}}},
-}};

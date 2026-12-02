@@ -1,4 +1,4 @@
-# Funnel & Ecosystem Map: instructions for the agent
+# Project Mapping System: instructions for the agent
 
 Brought to you by [Gatori.ai](https://gatori.ai).
 
@@ -11,7 +11,7 @@ Brought to you by [Gatori.ai](https://gatori.ai).
 
 ## What this is
 
-A browser app that shows anything with parts and connections as cards and arrows on a canvas: a funnel, a business, a sitemap, an app's screens, a project plan, a process. A person describes it, an AI returns a map, and the person edits it by hand or by asking for changes. The app is a React and React Flow front end built with Vite, plus two Netlify Functions.
+A browser app that shows anything with parts and connections as cards and arrows on a canvas: a funnel, a business, a sitemap, an app's screens, a project plan, a process. It runs only on the person's own computer: a React and React Flow editor served by Vite, with a small dev-server plugin that keeps the map file and the canvas in step. The person's AI assistant (you) does the thinking by editing the file. There is no hosted copy and no API key.
 
 ## Making a map for someone
 
@@ -55,27 +55,24 @@ The format, checked by `server/schema.js`:
 
 | Path | What it is |
 |---|---|
-| `src/main.jsx` | The whole interface in one file: state, the canvas, the tools panel, the inspector |
+| `src/main.jsx` | The whole interface in one file: state, the canvas, the side panel, the inspector |
 | `src/graph.js` | The starter map, category colors (taken in turn by a map's own kinds), Dagre layout, conversion between canvas and model |
 | `src/style.css` | All styles. Colors are the Gatori Ink palette; add no new ones |
-| `server/schema.js` | `validateGraph` and the JSON schema the model must follow. Used by the browser and the function |
-| `server/auth.js` | Signed tickets and the `map_session` cookie |
-| `netlify/functions/generate.js` | `POST /api/generate`: checks the origin and either a personal key or signed session, calls OpenAI, Claude or Gemini, validates the answer |
-| `netlify/functions/session.js` | `GET /api/session`: trades a launch ticket for a session, and reports status |
-| `tests/generate.test.js` | `npm test`: the function with every provider mocked; no key, no cost |
+| `server/schema.js` | `validateGraph`: the map's shape. Used by the editor, the dev server and `npm run check` |
+| `tests/` | `npm test`: the schema and the map file round trip |
 | `server/map-file.js` | The dev-server plugin behind local mode: `GET` and `PUT /api/map`, and `/api/map/events`, which tells the browser when the file changes |
 | `scripts/check-map.mjs` | `npm run check`: validates a map file |
-| `scripts/unlock.mjs` | `npm run unlock`: opens the site with a five-minute signed link, read from `.access.json` |
 | `public/about.html` | The about page. Plain HTML, no scripts |
-| `netlify.toml` | Build, headers and the content security policy |
+| `Start Project Mapping System.command`, `.cmd` | Double-click starters for macOS and Windows: check for Node, then `npm start` |
 | `assets/` | Banners and the demo GIF. Sources in `assets/src/` |
 
 Rules for changes:
 
-- `npm test` and `npm run build` must pass; CI runs both on every push. `npm run dev` serves the editor with local mode; the built-in AI panel needs a deploy or the Netlify CLI's local development mode.
-- Local mode exists only under `npm run dev`. A deployed copy has no `/api/map`, so the editor falls back to browser storage there.
-- Never commit `.access.json` or any `.env` file. Never hard-code a provider key in client code. A user-supplied key is held in memory only and sent to the same-origin function for that request; never persist or log it.
-- The content security policy allows scripts, fonts and connections from this site only. A font or script from another host will be blocked; ship it in `public/` or do without.
-- Anything the model returns goes through `validateGraph` before use. Keep map text out of `dangerouslySetInnerHTML`.
+- `npm test` and `npm run build` must pass on Linux, macOS and Windows; CI runs both on every push.
+- The product is local only. Add nothing that needs a server, an account or an API key; the person's own assistant is the AI.
+- Local mode exists only under `npm run dev`. A static build has no `/api/map`, so the editor keeps the map in browser storage there and says how to start it properly.
+- Never commit a `.env` file or anything in `maps/`; those are the person's own.
+- The editor loads nothing from other hosts. Ship any font or script in `public/` or do without.
+- Every map read from a file or an import goes through `validateGraph` before use. Keep map text out of `dangerouslySetInnerHTML`.
 - HTML files are ASCII with entities.
 - A change to the map's shape is made in `server/schema.js` first, then in `src/graph.js`, then in the README and in this file.

@@ -1,7 +1,7 @@
 // Local mode: the map lives in a JSON file on the person's computer.
 // The dev server reads and writes that file and tells the browser when someone else
 // (usually the person's AI assistant) changes it. Only `npm run dev` uses this; a
-// deployed site never does.
+// static build has no map file.
 import fs from 'node:fs';
 import path from 'node:path';
 import {validateGraph} from './schema.js';
